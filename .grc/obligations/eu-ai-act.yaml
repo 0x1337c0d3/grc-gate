@@ -2,25 +2,76 @@ version: 1
 obligations:
   - id: OBL-EU-AI-ACT-9
     authority: "EU AI Act Art. 9"
-    summary: "Continuous risk management system across the AI system lifecycle, including testing against invariant thresholds."
+    summary: "Continuous risk management system across the AI system lifecycle, including impact assessment and immutable verification testing."
     risk_tier: high
     controls:
+      - ISO42001-A.5.2
       - ISO42001-A.6.1.2
+      - ISO42001-A.6.2.2
       - ISO42001-A.6.2.4
       - SOC2-CC8.1
+      - NIST-SSDF-PW.8
+      - NIST-AI-GOVERN-1.2
+
+  - id: OBL-EU-AI-ACT-10
+    authority: "EU AI Act Art. 10"
+    summary: "Data and data governance: quality, lineage, provenance, and poisoning prevention for training, validation, and RAG/notebook context data."
+    risk_tier: high
+    controls:
+      - ISO42001-A.7.2
+      - ISO42001-A.7.4
+      - ISO42001-A.7.5
+      - ISO27001-A.8.3
+
+  - id: OBL-EU-AI-ACT-11
+    authority: "EU AI Act Art. 11"
+    summary: "Up-to-date technical documentation of AI system architecture, data flows, intent diagrams, and control boundaries prior to release."
+    risk_tier: low
+    controls:
+      - ISO42001-A.6.2.3
+      - ISO42001-A.6.2.7
+      - ISO27001-A.8.32
+      - SOC2-CC8.1
+      - NIST-CM-3
+      - NIST-AI-MAP-2.3
+
+  - id: OBL-EU-AI-ACT-12
+    authority: "EU AI Act Art. 12"
+    summary: "Automatic recording of cryptographically verifiable event logs and attestations throughout the AI system lifecycle."
+    risk_tier: high
+    controls:
+      - ISO42001-A.6.2.8
+      - ISO27001-A.5.33
+      - ISO27001-A.8.15
+      - SOC2-CC7.2
+      - NIST-AU-9
+      - NIST-SI-7
 
   - id: OBL-EU-AI-ACT-14
     authority: "EU AI Act Art. 14"
-    summary: "Effective human oversight, anomaly monitoring, and stop/killswitch intervention capability for automated AI systems."
+    summary: "Effective human oversight, anomaly/discrepancy detection, and automated stop/killswitch intervention capability for AI systems."
     risk_tier: high
     controls:
       - ISO42001-A.6.2.6
+      - ISO42001-A.8.4
       - ISO42001-A.9.3
+      - ISO42001-A.9.4
+      - SOC2-CC7.4
+      - NIST-AI-GOVERN-1.2
+      - NIST-AI-MEASURE-2.5
 
   - id: OBL-EU-AI-ACT-15
     authority: "EU AI Act Art. 15"
-    summary: "Accuracy, robustness, and cybersecurity resilience against prompt injection, data poisoning, and unauthorized tampering."
+    summary: "Accuracy, robustness, third-party model/MCP supplier security, and cybersecurity resilience against prompt injection and unauthorized tampering."
     risk_tier: high
     controls:
       - ISO42001-A.6.2.5
+      - ISO42001-A.10.3
+      - ISO27001-A.8.4
+      - ISO27001-A.8.7
       - ISO27001-A.8.28
+      - ISO27001-A.8.31
+      - SOC2-CC6.8
+      - SOC2-CC9.2
+      - NIST-SR-3
+      - NIST-SSDF-PW.4

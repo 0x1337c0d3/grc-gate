@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/onereddog/grc/internal/core"
-	"github.com/onereddog/grc/packs"
+	"github.com/0x1337c0d3/grc-gate/internal/core"
+	"github.com/0x1337c0d3/grc-gate/packs"
 	"gopkg.in/yaml.v3"
 )
 
@@ -24,7 +24,7 @@ func initializeGrcScaffold(repoRoot string, packArg string, force bool) ([]strin
 	}
 
 	if strings.TrimSpace(packArg) == "" {
-		packArg = "iso27001,iso42001,soc2"
+		packArg = "iso27001,iso42001,soc2,nist"
 	}
 	var packNames []string
 	for _, p := range strings.Split(packArg, ",") {
@@ -49,8 +49,11 @@ func initializeGrcScaffold(repoRoot string, packArg string, force bool) ([]strin
 		case "soc2":
 			filename = "soc2.yaml"
 			embedPath = "controls/soc2.yaml"
+		case "nist":
+			filename = "nist.yaml"
+			embedPath = "controls/nist.yaml"
 		default:
-			return nil, fmt.Errorf("unknown starter pack '%s' (supported packs: iso27001, iso42001, soc2)", p)
+			return nil, fmt.Errorf("unknown starter pack '%s' (supported packs: iso27001, iso42001, soc2, nist)", p)
 		}
 
 		raw, err := packs.FS.ReadFile(embedPath)

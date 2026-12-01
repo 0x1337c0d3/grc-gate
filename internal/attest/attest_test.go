@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/onereddog/grc/internal/core"
+	"github.com/0x1337c0d3/grc-gate/internal/core"
 )
 
 func samplePayload() AttestationPayload {

@@ -1,12 +1,44 @@
 version: 1
 framework: "SOC 2 Type II (Trust Services Criteria)"
 controls:
+  # --- CC6: Logical and Physical Access Controls ---
   - id: SOC2-CC6.1
-    title: "Logical and Physical Access Controls"
+    title: "Logical Access Security Software and Architectures"
     objective: "Logical access security software, infrastructure, and architectures protect information assets from unauthorized access."
     default_risk_tier: high
     review_pass: soc2-change-management
 
+  - id: SOC2-CC6.2
+    title: "User Registration, Provisioning, and Credential Lifecycle"
+    objective: "Prior to issuing system credentials and granting access, authorized registration, OAuth scope restriction, and revocation mechanisms are enforced."
+    default_risk_tier: high
+    review_pass: soc2-change-management
+
+  - id: SOC2-CC6.3
+    title: "Role-Based Authorization and Least Privilege"
+    objective: "Access to protected data, administrative endpoints, and cloud IAM roles is authorized and modified based on least-privilege role definitions."
+    default_risk_tier: high
+    review_pass: soc2-change-management
+
+  - id: SOC2-CC6.6
+    title: "Logical Boundary Protection and External API Security"
+    objective: "Logical access security measures protect against threats from sources outside system boundaries and validate untrusted inputs."
+    default_risk_tier: high
+    review_pass: soc2-change-management
+
+  - id: SOC2-CC6.7
+    title: "Encryption and Integrity of Data Transmission"
+    objective: "The transmission, movement, and removal of information is restricted to authorized channels and protected via strong cryptography."
+    default_risk_tier: high
+    review_pass: soc2-change-management
+
+  - id: SOC2-CC6.8
+    title: "Prevention of Unauthorized or Malicious Software"
+    objective: "Controls prevent or detect and act upon the introduction of unauthorized or vulnerable software packages and dependencies."
+    default_risk_tier: low
+    review_pass: soc2-change-management
+
+  # --- CC7: System Operations, Monitoring & Incident Containment ---
   - id: SOC2-CC7.1
     title: "Vulnerability Detection and Configuration Monitoring"
     objective: "Detection and monitoring procedures identify configuration drift, leaked secrets, and vulnerable dependencies."
@@ -15,12 +47,51 @@ controls:
 
   - id: SOC2-CC7.2
     title: "Security Event Logging and Anomaly Monitoring"
-    objective: "System components are monitored for anomalies, audit trail completeness, and Discrepancies between stated intent and code changes."
+    objective: "System components are monitored for anomalies, audit trail completeness, and discrepancies between stated PR intent and actual code changes."
     default_risk_tier: low
     review_pass: soc2-change-management
 
+  - id: SOC2-CC7.3
+    title: "Evaluation of Security Events and Drift Signals"
+    objective: "Detected security events, SBOM/IaC drift signals, and repeated agent rejections are evaluated to determine whether they constitute compliance incidents."
+    default_risk_tier: low
+    review_pass: soc2-change-management
+
+  - id: SOC2-CC7.4
+    title: "Security Incident Response and Automated Containment"
+    objective: "Incidents and drift breaches trigger defined containment procedures, including circuit-breaker killswitches and documented human resets."
+    default_risk_tier: high
+    review_pass: soc2-change-management
+
+  # --- CC8: Change Management ---
   - id: SOC2-CC8.1
     title: "Change Management Authorization, Testing, and Approval"
-    objective: "Changes to infrastructure, data, software, and governance rules are authorized, tested, documented, and approved prior to implementation."
+    objective: "Changes to infrastructure, data, software, and governance rules are authorized, designed, tested, documented, and approved prior to implementation."
     default_risk_tier: low
+    review_pass: soc2-change-management
+
+  # --- CC9: Risk Mitigation & Vendor Governance ---
+  - id: SOC2-CC9.2
+    title: "Vendor and Third-Party Service Risk Management"
+    objective: "Risks associated with external vendors, LLM APIs, and third-party integrations are assessed, authenticated, and monitored."
+    default_risk_tier: high
+    review_pass: soc2-change-management
+
+  # --- Additional Trust Services Criteria (Availability & Confidentiality) ---
+  - id: SOC2-A1.2
+    title: "Recovery, Resilience, and Operational Continuity"
+    objective: "System recovery, timeout handling, graceful degradation, and backup mechanisms support availability commitments."
+    default_risk_tier: high
+    review_pass: soc2-change-management
+
+  - id: SOC2-C1.1
+    title: "Identification and Protection of Confidential Information"
+    objective: "Confidential information, PII, and proprietary data are classified, scoped, and protected from unauthorized disclosure across storage and logs."
+    default_risk_tier: high
+    review_pass: soc2-change-management
+
+  - id: SOC2-C1.2
+    title: "Disposal of Confidential Information"
+    objective: "Confidential information and temporary artifacts are disposed of securely in accordance with retention commitments."
+    default_risk_tier: high
     review_pass: soc2-change-management

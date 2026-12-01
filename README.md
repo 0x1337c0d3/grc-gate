@@ -4,7 +4,7 @@
 
 `grc-gate` is a single static Go binary (`CGO_ENABLED=0`) and git-native `.grc/` governance scaffold that binds **Obligations → Controls → Applications & Observations** directly into AI-assisted development workflows and CI pre-merge gates.
 
-Instead of treating GRC as retrospective screenshots and spreadsheets outside the repository, `grc-gate` compiles regulatory intent (`GDPR`, `EU AI Act`, `ISO/IEC 27001:2022`, `ISO/IEC 42001:2023`, `SOC 2`) into deterministic pre-merge invariants:
+Instead of treating GRC as retrospective screenshots and spreadsheets outside the repository, `grc-gate` compiles regulatory intent (`GDPR`, `EU AI Act`, `ISO/IEC 27001:2022`, `ISO/IEC 42001:2023`, `SOC 2`, `NIST SP 800-53 / SSDF / AI RMF`) into deterministic pre-merge invariants:
 
 - **Portable 3-Tier `.grc/` Graph:** Reusable `obligations/` and `controls/` packs paired with repo-specific `applications/` component bindings.
 - **Risk-Tiered PR Routing (`low` vs `high`):** Routine `low`-risk changes route to `agent_merge`; `high`-risk changes (including hardcoded `.grc/**` and CI workflow sandboxes, or any change while the drift killswitch is `tripped`) require `human_gate` approval.
@@ -16,9 +16,13 @@ Instead of treating GRC as retrospective screenshots and spreadsheets outside th
 
 ## Quickstart
 
-### Build Static Binary Locally
+### Install or Build Static Binary
 
 ```bash
+# Install directly via Go:
+go install github.com/0x1337c0d3/grc-gate/cmd/grc-gate@latest
+
+# Or build locally from source:
 CGO_ENABLED=0 go build -o bin/grc-gate ./cmd/grc-gate
 ./bin/grc-gate --help
 ```
@@ -26,7 +30,7 @@ CGO_ENABLED=0 go build -o bin/grc-gate ./cmd/grc-gate
 ### Initialize `.grc/` in Any Repository
 
 ```bash
-./bin/grc-gate init --pack iso27001,iso42001,soc2
+./bin/grc-gate init --pack iso27001,iso42001,soc2,nist
 ./bin/grc-gate doctor
 ./bin/grc-gate lock
 ```
