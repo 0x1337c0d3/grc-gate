@@ -1,0 +1,10 @@
+rules:
+  - id: grc-go-no-unsafe-import
+    languages: [go]
+    message: "Importing Go's `unsafe` package violates .grc/vision.yaml memory-safety invariants."
+    severity: ERROR
+    pattern: import "unsafe"
+    paths:
+      include:
+        - cmd/
+        - internal/

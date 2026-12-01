@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "algorithm": "sha256",
+  "locks": {
+    "internal/core/invariants_test.go": {
+      "sha256": "bacff7f4088ed2e3760ecc2f048d6a6ad1aa14012c02517e46a0d1f1e5e055e9",
+      "controls": [
+        "ISO27001-A.8.25",
+        "ISO27001-A.8.28",
+        "ISO42001-A.6.2.4",
+        "ISO42001-A.9.3",
+        "SOC2-CC8.1"
+      ]
+    }
+  }
+}

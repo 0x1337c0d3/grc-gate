@@ -1,0 +1,32 @@
+version: 1
+framework: "ISO/IEC 42001:2023"
+controls:
+  - id: ISO42001-A.6.1.2
+    title: "Objectives for Responsible Development of AI Systems"
+    objective: "Objectives and measurable invariants shall be defined to prevent gradual architectural and safety drift during AI-assisted development."
+    default_risk_tier: low
+    review_pass: iso42001-ai-safety
+
+  - id: ISO42001-A.6.2.4
+    title: "AI System Verification and Validation"
+    objective: "Verification and validation measures, including immutable compliance test suites, shall be established and locked against weakening."
+    default_risk_tier: high
+    review_pass: iso42001-ai-safety
+
+  - id: ISO42001-A.6.2.5
+    title: "AI System Deployment and Guardrails"
+    objective: "Prompt boundaries, tool sandboxes, and data-egress restrictions shall be enforced prior to deployment."
+    default_risk_tier: high
+    review_pass: iso42001-ai-safety
+
+  - id: ISO42001-A.6.2.6
+    title: "AI System Operation, Monitoring, and Killswitches"
+    objective: "Continuous runtime monitoring and automated circuit-breaker killswitches shall halt autonomous changes when drift thresholds are breached."
+    default_risk_tier: high
+    review_pass: iso42001-ai-safety
+
+  - id: ISO42001-A.9.3
+    title: "Human Oversight of AI Systems"
+    objective: "Risk-tiered human-in-the-loop review gates shall govern high-risk changes before merge or release."
+    default_risk_tier: high
+    review_pass: iso42001-ai-safety

@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "grc-gate": {
+      "command": "./bin/grc-gate",
+      "args": [
+        "--repo",
+        ".",
+        "mcp"
+      ]
+    }
+  }
+}

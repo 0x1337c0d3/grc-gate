@@ -1,0 +1,26 @@
+version: 1
+framework: "SOC 2 Type II (Trust Services Criteria)"
+controls:
+  - id: SOC2-CC6.1
+    title: "Logical and Physical Access Controls"
+    objective: "Logical access security software, infrastructure, and architectures protect information assets from unauthorized access."
+    default_risk_tier: high
+    review_pass: soc2-change-management
+
+  - id: SOC2-CC7.1
+    title: "Vulnerability Detection and Configuration Monitoring"
+    objective: "Detection and monitoring procedures identify configuration drift, leaked secrets, and vulnerable dependencies."
+    default_risk_tier: low
+    review_pass: soc2-change-management
+
+  - id: SOC2-CC7.2
+    title: "Security Event Logging and Anomaly Monitoring"
+    objective: "System components are monitored for anomalies, audit trail completeness, and Discrepancies between stated intent and code changes."
+    default_risk_tier: low
+    review_pass: soc2-change-management
+
+  - id: SOC2-CC8.1
+    title: "Change Management Authorization, Testing, and Approval"
+    objective: "Changes to infrastructure, data, software, and governance rules are authorized, tested, documented, and approved prior to implementation."
+    default_risk_tier: low
+    review_pass: soc2-change-management
