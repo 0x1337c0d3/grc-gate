@@ -1,32 +1,154 @@
 version: 1
 framework: "ISO/IEC 27001:2022"
 controls:
-  - id: ISO27001-A.8.5
-    title: "Secure Authentication"
-    objective: "Secure authentication technologies and procedures shall be implemented based on access restrictions."
+  # --- Annex A.5: Organizational Controls Enforceable in Code & Cloud ---
+  - id: ISO27001-A.5.15
+    title: "Access Control"
+    objective: "Rules to control physical and logical access to information and other associated assets shall be established and implemented."
     default_risk_tier: high
     review_pass: iso27001-access-control
 
+  - id: ISO27001-A.5.17
+    title: "Authentication Information and Secret Management"
+    objective: "Allocation and management of authentication information, API keys, tokens, and credentials shall be controlled by a formal management process with zero hardcoded secrets."
+    default_risk_tier: high
+    review_pass: iso27001-access-control
+
+  - id: ISO27001-A.5.23
+    title: "Information Security for Use of Cloud Services"
+    objective: "Processes for acquisition, use, management, Infrastructure-as-Code provisioning, and exit from cloud services shall be established in accordance with security requirements."
+    default_risk_tier: high
+    review_pass: iso27001-security-architecture
+
+  - id: ISO27001-A.5.33
+    title: "Protection of Records and Audit Trail Immutability"
+    objective: "Records and compliance attestations shall be protected from loss, destruction, falsification, unauthorized access, and unauthorized release."
+    default_risk_tier: high
+    review_pass: iso27001-security-architecture
+
+  # --- Annex A.8: Technological Controls (SDLC, AppSec, Data & Infra) ---
+  - id: ISO27001-A.8.2
+    title: "Privileged Access Rights"
+    objective: "The allocation and use of privileged access rights, IAM roles, and administrative capabilities shall be restricted and managed."
+    default_risk_tier: high
+    review_pass: iso27001-access-control
+
+  - id: ISO27001-A.8.3
+    title: "Information Access Restriction and Tenant Isolation"
+    objective: "Access to information and application functions shall be restricted in accordance with the defined access control policy, enforcing strict tenant and resource scoping."
+    default_risk_tier: high
+    review_pass: iso27001-access-control
+
+  - id: ISO27001-A.8.4
+    title: "Access to Source Code"
+    objective: "Read and write access to source code, development tools, CI pipelines, and governance sandboxes shall be appropriately managed."
+    default_risk_tier: high
+    review_pass: iso27001-access-control
+
+  - id: ISO27001-A.8.5
+    title: "Secure Authentication"
+    objective: "Secure authentication technologies and procedures shall be implemented based on information access restrictions."
+    default_risk_tier: high
+    review_pass: iso27001-access-control
+
+  - id: ISO27001-A.8.7
+    title: "Protection Against Malware and Malicious Dependencies"
+    objective: "Protection against malware and compromised third-party packages shall be implemented and supported by supply-chain verification."
+    default_risk_tier: low
+    review_pass: iso27001-security-architecture
+
   - id: ISO27001-A.8.8
     title: "Management of Technical Vulnerabilities"
-    objective: "Information about technical vulnerabilities of information systems in use shall be obtained and evaluated in a timely fashion."
+    objective: "Information about technical vulnerabilities of information systems and dependencies in use shall be obtained and remediated in a timely fashion."
     default_risk_tier: low
+    review_pass: iso27001-security-architecture
+
+  - id: ISO27001-A.8.9
+    title: "Configuration Management"
+    objective: "Configurations, including security configurations of hardware, software, services, and networks, shall be established, documented, monitored, and reviewed for drift."
+    default_risk_tier: high
+    review_pass: iso27001-security-architecture
+
+  - id: ISO27001-A.8.10
+    title: "Information Deletion and Retention Enforcement"
+    objective: "Information stored in information systems, devices, or storage media shall be deleted when no longer required in accordance with retention policies."
+    default_risk_tier: high
+    review_pass: iso27001-security-architecture
+
+  - id: ISO27001-A.8.11
+    title: "Data Masking and PII Redaction"
+    objective: "Data masking, pseudonymization, or redaction shall be used in accordance with access control policy across logs, prompts, and non-production outputs."
+    default_risk_tier: high
+    review_pass: iso27001-security-architecture
+
+  - id: ISO27001-A.8.12
+    title: "Data Leakage Prevention"
+    objective: "Data leakage prevention measures shall be applied to systems, networks, external API egress, and endpoints that process or store sensitive information."
+    default_risk_tier: high
+    review_pass: iso27001-security-architecture
+
+  - id: ISO27001-A.8.15
+    title: "Logging"
+    objective: "Logs that record activities, exceptions, faults, and security events shall be produced, stored, protected, and analysed."
+    default_risk_tier: low
+    review_pass: iso27001-security-architecture
+
+  - id: ISO27001-A.8.16
+    title: "Monitoring Activities"
+    objective: "Networks, systems, and applications shall be monitored for anomalous behaviour and runtime drift, and appropriate actions taken."
+    default_risk_tier: low
+    review_pass: iso27001-security-architecture
+
+  - id: ISO27001-A.8.20
+    title: "Networks Security and Trust Boundaries"
+    objective: "Networks, network devices, and service-to-service trust boundaries shall be secured, managed, and controlled to protect information in systems and applications."
+    default_risk_tier: high
     review_pass: iso27001-security-architecture
 
   - id: ISO27001-A.8.24
     title: "Use of Cryptography"
-    objective: "Rules for the effective use of cryptography, including cryptographic key management, shall be defined and implemented."
+    objective: "Rules for the effective use of cryptography, including cryptographic algorithms, TLS, signing, and key management, shall be defined and implemented."
     default_risk_tier: high
     review_pass: iso27001-cryptography
 
   - id: ISO27001-A.8.25
     title: "Secure Development Life Cycle"
-    objective: "Rules for the secure development of software and systems shall be established and applied."
+    objective: "Rules for the secure development of software and systems shall be established and applied across human and AI-assisted coding workflows."
     default_risk_tier: low
+    review_pass: iso27001-security-architecture
+
+  - id: ISO27001-A.8.26
+    title: "Application Security Requirements"
+    objective: "Information security requirements and architectural invariants shall be identified, specified, and approved when developing or acquiring applications."
+    default_risk_tier: low
+    review_pass: iso27001-security-architecture
+
+  - id: ISO27001-A.8.27
+    title: "Secure System Architecture and Engineering Principles"
+    objective: "Principles for engineering secure systems (zero trust, defense-in-depth, fail-closed defaults) shall be established, documented, and applied."
+    default_risk_tier: high
     review_pass: iso27001-security-architecture
 
   - id: ISO27001-A.8.28
     title: "Secure Coding"
-    objective: "Secure coding principles shall be applied to software development, preventing secret leakage and injection flaws."
+    objective: "Secure coding principles shall be applied to software development, preventing memory unsafety, secret leakage, and injection flaws."
+    default_risk_tier: low
+    review_pass: iso27001-security-architecture
+
+  - id: ISO27001-A.8.29
+    title: "Security Testing in Development and Acceptance"
+    objective: "Security testing processes (SAST, secret scanning, SCA, and immutable compliance tests) shall be defined and executed in the development life cycle."
+    default_risk_tier: low
+    review_pass: iso27001-security-architecture
+
+  - id: ISO27001-A.8.31
+    title: "Separation of Development, Test and Production Environments"
+    objective: "Development, testing, and production environments and credentials shall be separated and secured."
+    default_risk_tier: high
+    review_pass: iso27001-security-architecture
+
+  - id: ISO27001-A.8.32
+    title: "Change Management"
+    objective: "Changes to information processing facilities and information systems shall be subject to documented change management and risk-tiered approval procedures."
     default_risk_tier: low
     review_pass: iso27001-security-architecture

@@ -1,4 +1,4 @@
-module github.com/onereddog/grc
+module github.com/0x1337c0d3/grc-gate
 
 go 1.27.1
 

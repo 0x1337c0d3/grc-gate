@@ -9,8 +9,8 @@ import (
 	"os/exec"
 	"strings"
 
-	"github.com/onereddog/grc/internal/core"
-	"github.com/onereddog/grc/internal/observer"
+	"github.com/0x1337c0d3/grc-gate/internal/core"
+	"github.com/0x1337c0d3/grc-gate/internal/observer"
 )
 
 func cmdObserve(repoRoot string, args []string, stdout, stderr io.Writer) (int, error) {

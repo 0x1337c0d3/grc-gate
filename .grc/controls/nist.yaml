@@ -1,0 +1,113 @@
+version: 1
+framework: "NIST SP 800-53 Rev 5 / SSDF (SP 800-218) / AI RMF 1.0"
+controls:
+  # --- NIST SP 800-53 Rev 5 Technical & Engineering Controls ---
+  - id: NIST-AC-3
+    title: "Access Enforcement"
+    objective: "Enforce approved authorizations for logical access to information and system resources in accordance with applicable access control policies."
+    default_risk_tier: high
+    review_pass: iso27001-access-control
+
+  - id: NIST-AC-6
+    title: "Least Privilege"
+    objective: "Employ the principle of least privilege, allowing only authorized accesses for users, services, and AI agents necessary to accomplish assigned tasks."
+    default_risk_tier: high
+    review_pass: iso27001-access-control
+
+  - id: NIST-AU-2
+    title: "Event Logging"
+    objective: "Identify and log security-relevant events across authentication, authorization, configuration changes, and policy gate executions."
+    default_risk_tier: low
+    review_pass: soc2-change-management
+
+  - id: NIST-AU-9
+    title: "Protection of Audit Information"
+    objective: "Protect audit information, cryptographic signatures, and compliance attestations from unauthorized access, modification, and deletion."
+    default_risk_tier: high
+    review_pass: iso27001-cryptography
+
+  - id: NIST-CM-2
+    title: "Baseline Configuration and Drift Detection"
+    objective: "Develop, document, and maintain under configuration control a current baseline configuration of the system and detect unauthorized drift."
+    default_risk_tier: high
+    review_pass: soc2-change-management
+
+  - id: NIST-CM-3
+    title: "Configuration Change Control"
+    objective: "Determine, review, test, and approve configuration-controlled changes to the system with automated security impact analysis."
+    default_risk_tier: low
+    review_pass: soc2-change-management
+
+  - id: NIST-IA-2
+    title: "Identification and Authentication"
+    objective: "Uniquely identify and authenticate users, services, and automated processes acting on behalf of users."
+    default_risk_tier: high
+    review_pass: iso27001-access-control
+
+  - id: NIST-SA-11
+    title: "Developer Testing and Evaluation"
+    objective: "Require developers and CI pipelines to execute static code analysis, secret scanning, vulnerability checking, and security unit tests."
+    default_risk_tier: low
+    review_pass: iso27001-security-architecture
+
+  - id: NIST-SC-8
+    title: "Transmission Confidentiality and Integrity"
+    objective: "Protect the confidentiality and integrity of transmitted information across external and internal service boundaries."
+    default_risk_tier: high
+    review_pass: iso27001-cryptography
+
+  - id: NIST-SC-13
+    title: "Cryptographic Protection"
+    objective: "Implement FIPS-validated or industry-standard cryptography for hashing (SHA-256+), digital signatures (Ed25519+), and encryption."
+    default_risk_tier: high
+    review_pass: iso27001-cryptography
+
+  - id: NIST-SI-7
+    title: "Software, Firmware, and Information Integrity"
+    objective: "Employ integrity verification tools (such as SHA-256 lockfiles and signed attestations) to detect unauthorized changes to software, tests, and information."
+    default_risk_tier: high
+    review_pass: iso27001-security-architecture
+
+  - id: NIST-SR-3
+    title: "Supply Chain Controls and SBOM Provenance"
+    objective: "Establish processes to identify, assess, and lock software supply-chain dependencies and SBOM baselines."
+    default_risk_tier: high
+    review_pass: iso27001-security-architecture
+
+  # --- NIST SSDF (SP 800-218) Secure Software Development Practices ---
+  - id: NIST-SSDF-PW.4
+    title: "Verify Third-Party Software Components"
+    objective: "Acquire and maintain well-secured software components and continuously monitor dependency manifests for newly disclosed vulnerabilities."
+    default_risk_tier: low
+    review_pass: iso27001-security-architecture
+
+  - id: NIST-SSDF-PW.7
+    title: "Review and Analyze Human- and AI-Generated Code"
+    objective: "Verify compliance with secure coding standards and architectural intent via automated analysis and isolated multi-pass code review."
+    default_risk_tier: low
+    review_pass: soc2-change-management
+
+  - id: NIST-SSDF-PW.8
+    title: "Test Executable Code with Immutable Verification Suites"
+    objective: "Design and execute executable compliance and security tests that cannot be weakened or bypassed during automated code changes."
+    default_risk_tier: high
+    review_pass: iso42001-ai-safety
+
+  # --- NIST AI Risk Management Framework (AI RMF 1.0) ---
+  - id: NIST-AI-GOVERN-1.2
+    title: "Risk-Tiered AI Governance and Human-in-the-Loop Gates"
+    objective: "Integrate trustworthy AI characteristics into organizational policies and enforce risk-proportionate human oversight before deployment."
+    default_risk_tier: high
+    review_pass: iso42001-ai-safety
+
+  - id: NIST-AI-MAP-2.3
+    title: "AI System Capabilities, Intent Diagrams, and Trust Boundaries"
+    objective: "Document scientific integrity, architectural intent diagrams, data flows, and system limitations prior to model or code integration."
+    default_risk_tier: low
+    review_pass: iso42001-ai-safety
+
+  - id: NIST-AI-MEASURE-2.5
+    title: "Continuous AI Safety, Discrepancy, and Drift Monitoring"
+    objective: "Evaluate AI system validity, intent-vs-execution alignment, and runtime behavioral drift with automated circuit-breaker thresholds."
+    default_risk_tier: high
+    review_pass: iso42001-ai-safety

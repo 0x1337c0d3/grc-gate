@@ -15,9 +15,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/onereddog/grc/internal/core"
-	"github.com/onereddog/grc/internal/reviewer"
-	"github.com/onereddog/grc/internal/scanners"
+	"github.com/0x1337c0d3/grc-gate/internal/core"
+	"github.com/0x1337c0d3/grc-gate/internal/reviewer"
+	"github.com/0x1337c0d3/grc-gate/internal/scanners"
 )
 
 type Format string

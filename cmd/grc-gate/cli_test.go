@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/onereddog/grc/internal/mcp"
+	"github.com/0x1337c0d3/grc-gate/internal/mcp"
 )
 
 func initGitRepo(t *testing.T, root string) {
@@ -291,5 +291,39 @@ func TestPhase4ObserveDriftTripKillswitchAndResetEndToEnd(t *testing.T) {
 	errBuf.Reset()
 	if code := runCLI([]string{"--repo", root, "reset", "--reason", "Reverted drifted IAM policy in AWS"}, &out, &errBuf); code != 0 {
 		t.Fatalf("expected reset with --reason to succeed: %s", errBuf.String())
+	}
+}
+
+func TestNistStandaloneAndFullAllPacksIntegrity(t *testing.T) {
+	// 1. Standalone `--pack nist` must filter obligations cleanly and pass doctor
+	nistRoot := t.TempDir()
+	initGitRepo(t, nistRoot)
+	var out, errBuf bytes.Buffer
+	if code := runCLI([]string{"--repo", nistRoot, "init", "--pack", "nist"}, &out, &errBuf); code != 0 {
+		t.Fatalf("init --pack nist failed: %s", errBuf.String())
+	}
+	out.Reset()
+	errBuf.Reset()
+	if code := runCLI([]string{"--repo", nistRoot, "doctor", "--json"}, &out, &errBuf); code != 0 {
+		t.Fatalf("doctor --pack nist failed: %s", errBuf.String())
+	}
+
+	// 2. Full default 4-pack init (`iso27001,iso42001,soc2,nist` = 74 controls, 11 obligations)
+	allRoot := t.TempDir()
+	initGitRepo(t, allRoot)
+	out.Reset()
+	errBuf.Reset()
+	if code := runCLI([]string{"--repo", allRoot, "init"}, &out, &errBuf); code != 0 {
+		t.Fatalf("full init failed: %s", errBuf.String())
+	}
+	out.Reset()
+	errBuf.Reset()
+	if code := runCLI([]string{"--repo", allRoot, "doctor", "--json"}, &out, &errBuf); code != 0 {
+		t.Fatalf("full doctor failed: %s", errBuf.String())
+	}
+	var doc map[string]any
+	_ = json.Unmarshal(out.Bytes(), &doc)
+	if int(doc["controls_count"].(float64)) != 74 || int(doc["obligations_count"].(float64)) != 11 {
+		t.Fatalf("expected 74 controls and 11 obligations, got %+v", doc)
 	}
 }

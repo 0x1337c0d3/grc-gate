@@ -1,9 +1,29 @@
 version: 1
 framework: "ISO/IEC 42001:2023"
 controls:
+  # --- Annex A.5: Assessing Impacts of AI Systems ---
+  - id: ISO42001-A.5.2
+    title: "AI System Impact Assessment Process"
+    objective: "Processes for assessing potential consequences of an AI system on individuals, security boundaries, and society shall be established and maintained."
+    default_risk_tier: high
+    review_pass: iso42001-ai-safety
+
+  # --- Annex A.6: AI System Life Cycle ---
   - id: ISO42001-A.6.1.2
     title: "Objectives for Responsible Development of AI Systems"
     objective: "Objectives and measurable invariants shall be defined to prevent gradual architectural and safety drift during AI-assisted development."
+    default_risk_tier: low
+    review_pass: iso42001-ai-safety
+
+  - id: ISO42001-A.6.2.2
+    title: "AI System Requirements and Specification"
+    objective: "Requirements for new AI systems or material enhancements, including safety constraints and risk appetite, shall be specified and documented."
+    default_risk_tier: low
+    review_pass: iso42001-ai-safety
+
+  - id: ISO42001-A.6.2.3
+    title: "Documentation of AI System Design and Development"
+    objective: "AI system architecture, data flows, trust boundaries, and logic intent (such as Mermaid diagrams and pseudocode) shall be documented prior to integration."
     default_risk_tier: low
     review_pass: iso42001-ai-safety
 
@@ -15,18 +35,70 @@ controls:
 
   - id: ISO42001-A.6.2.5
     title: "AI System Deployment and Guardrails"
-    objective: "Prompt boundaries, tool sandboxes, and data-egress restrictions shall be enforced prior to deployment."
+    objective: "Prompt boundaries, tool sandboxes, output schemas, and data-egress restrictions shall be verified and enforced prior to deployment."
     default_risk_tier: high
     review_pass: iso42001-ai-safety
 
   - id: ISO42001-A.6.2.6
     title: "AI System Operation, Monitoring, and Killswitches"
-    objective: "Continuous runtime monitoring and automated circuit-breaker killswitches shall halt autonomous changes when drift thresholds are breached."
+    objective: "Continuous runtime monitoring and automated circuit-breaker killswitches shall halt autonomous changes when drift or error thresholds are breached."
     default_risk_tier: high
     review_pass: iso42001-ai-safety
 
+  - id: ISO42001-A.6.2.7
+    title: "AI System Technical Documentation"
+    objective: "Up-to-date technical documentation describing system capabilities, limitations, control mappings, and operational assumptions shall be maintained."
+    default_risk_tier: low
+    review_pass: iso42001-ai-safety
+
+  - id: ISO42001-A.6.2.8
+    title: "AI System Recording of Event Logs and Provenance"
+    objective: "Cryptographically verifiable event logs and attestations shall be automatically recorded across the AI system lifecycle for auditability."
+    default_risk_tier: low
+    review_pass: iso42001-ai-safety
+
+  # --- Annex A.7: Data for AI Systems ---
+  - id: ISO42001-A.7.2
+    title: "Data Acquisition and Selection for AI Systems"
+    objective: "Data sources ingested into prompts, RAG pipelines, notebooks, or fine-tuning workflows shall be authorized and governed in accordance with data classification."
+    default_risk_tier: high
+    review_pass: iso42001-ai-safety
+
+  - id: ISO42001-A.7.4
+    title: "Quality of Data for AI Systems and Poisoning Prevention"
+    objective: "Data quality criteria and validation checks shall protect AI inputs and context stores against untrusted injection and data poisoning."
+    default_risk_tier: high
+    review_pass: iso42001-ai-safety
+
+  - id: ISO42001-A.7.5
+    title: "Data Provenance and Lineage"
+    objective: "A process for recording and verifying the provenance of data, prompts, and context artifacts used by AI systems shall be maintained."
+    default_risk_tier: high
+    review_pass: iso42001-ai-safety
+
+  # --- Annex A.8: Information for Interested Parties ---
+  - id: ISO42001-A.8.4
+    title: "Communication of AI Incidents and Intent Discrepancies"
+    objective: "Plans and automated mechanisms shall detect and report AI system failures, hallucinations, or discrepancies between stated intent and actual execution."
+    default_risk_tier: low
+    review_pass: iso42001-ai-safety
+
+  # --- Annex A.9: Use of AI Systems ---
   - id: ISO42001-A.9.3
     title: "Human Oversight of AI Systems"
-    objective: "Risk-tiered human-in-the-loop review gates shall govern high-risk changes before merge or release."
+    objective: "Risk-tiered human-in-the-loop review gates shall govern high-risk changes and automated decisions before merge or release."
+    default_risk_tier: high
+    review_pass: iso42001-ai-safety
+
+  - id: ISO42001-A.9.4
+    title: "Intended Use and Out-of-Scope Boundary Enforcement"
+    objective: "Technical sandboxes and policy rules shall ensure AI systems and coding agents operate strictly within intended scopes and cannot self-modify governance rules."
+    default_risk_tier: high
+    review_pass: iso42001-ai-safety
+
+  # --- Annex A.10: Third-Party and Customer Relationships ---
+  - id: ISO42001-A.10.3
+    title: "Suppliers and Third-Party Model / MCP Tool Governance"
+    objective: "External model providers, APIs, and Model Context Protocol (MCP) tool servers shall meet security, authentication, and data-handling requirements."
     default_risk_tier: high
     review_pass: iso42001-ai-safety

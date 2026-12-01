@@ -12,11 +12,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/onereddog/grc/internal/core"
-	"github.com/onereddog/grc/internal/mcp"
-	"github.com/onereddog/grc/internal/observer"
-	"github.com/onereddog/grc/internal/reviewer"
-	"github.com/onereddog/grc/internal/scanners"
+	"github.com/0x1337c0d3/grc-gate/internal/core"
+	"github.com/0x1337c0d3/grc-gate/internal/mcp"
+	"github.com/0x1337c0d3/grc-gate/internal/observer"
+	"github.com/0x1337c0d3/grc-gate/internal/reviewer"
+	"github.com/0x1337c0d3/grc-gate/internal/scanners"
 )
 
 const version = "0.1.0"
@@ -159,7 +159,7 @@ Commands:
 func cmdInit(repoRoot string, args []string, stdout, stderr io.Writer) (int, error) {
 	fs := flag.NewFlagSet("init", flag.ContinueOnError)
 	fs.SetOutput(stderr)
-	pack := fs.String("pack", "iso27001,iso42001,soc2", "Comma-separated starter packs (iso27001,iso42001,soc2)")
+	pack := fs.String("pack", "iso27001,iso42001,soc2,nist", "Comma-separated starter packs (iso27001,iso42001,soc2,nist)")
 	force := fs.Bool("force", false, "Overwrite existing .grc/ starter files")
 	if err := fs.Parse(args); err != nil {
 		return 2, err

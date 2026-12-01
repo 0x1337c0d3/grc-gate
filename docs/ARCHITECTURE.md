@@ -1,6 +1,6 @@
 # `grc-gate` Architecture Specification
 
-`grc-gate` implements **Continuous Compliance-as-Code** for the AI-assisted Software Development Lifecycle (AI-SDLC). Written in Go (`github.com/onereddog/grc`) as a zero-CGO static binary (`CGO_ENABLED=0`), it compiles human-authored regulatory intent into deterministic pre-merge CI gates and live coding-agent context.
+`grc-gate` implements **Continuous Compliance-as-Code** for the AI-assisted Software Development Lifecycle (AI-SDLC). Written in Go (`github.com/0x1337c0d3/grc-gate`) as a zero-CGO static binary (`CGO_ENABLED=0`), it compiles human-authored regulatory intent into deterministic pre-merge CI gates and live coding-agent context.
 
 ---
 
@@ -34,7 +34,7 @@ Traditional GRC tools sit outside the repository as retrospective dashboards, wh
 
 ---
 
-## 3. Go Package Architecture (`github.com/onereddog/grc`)
+## 3. Go Package Architecture (`github.com/0x1337c0d3/grc-gate`)
 
 - **`cmd/grc-gate` (Phase 1 & 2 — Active):** `grc-gate` binary (`init`, `doctor`, `lock`, `plan`, `guide`, `verify`, `mcp`) with human-readable reports and machine-readable `--json` output, plus GitHub Actions `GITHUB_EVENT_PATH` PR label and PR body verification.
 - **`internal/core` (Phase 1 & 2 — Active):** YAML/JSON schemas, Obligation → Control ← Application graph resolver, `doublestar` glob matcher, Git diff resolver, risk classifier, SHA-256 test-lock manager, and deterministic PR Reviewer Guide validator.
@@ -43,4 +43,4 @@ Traditional GRC tools sit outside the repository as retrospective dashboards, wh
 - **`internal/reviewer` (Phase 3 — Active):** Three-pass isolated LLM review orchestrator (`ISO 27001`, `ISO 42001`, `SOC 2` + Mermaid-vs-diff discrepancy check) supporting Gemini, OpenAI-compatible/MLX, Anthropic, and local Ollama endpoints.
 - **`internal/attest` (Phase 3 — Active):** Ed25519 cryptographic signing, offline verification, and canonical JSON / NIST OSCAL 1.1.2 `assessment-results` attestation bundler.
 - **`internal/observer` (Phase 4 — Active):** Runtime dependency/SBOM, Terraform/cloud IaC, governance policy, and agent behavioral drift monitor + automated `vision.yaml` circuit-breaker killswitch (`observe` & `reset`).
-- **`packs` (Embedded `embed.FS`):** Curated starter control & obligation YAML packs (`iso27001`, `iso42001`, `soc2`, `gdpr`, `eu-ai-act`).
+- **`packs` (Embedded `embed.FS`):** 74 SDLC-enforceable controls and 11 regulatory obligations across `iso27001` (25 controls), `iso42001` (16 controls), `soc2` (15 controls), `nist` (18 controls across SP 800-53 Rev 5, SSDF, and AI RMF), `gdpr` (5 obligations), and `eu-ai-act` (6 obligations).

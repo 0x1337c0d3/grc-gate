@@ -1,21 +1,74 @@
 version: 1
 obligations:
-  - id: OBL-GDPR-25
-    authority: "EU GDPR Art. 25"
-    summary: "Data protection by design and by default across system architecture and processing."
+  - id: OBL-GDPR-5-1F
+    authority: "EU GDPR Art. 5(1)(f)"
+    summary: "Integrity and confidentiality: personal data must be processed in a manner that ensures protection against unauthorized access, accidental loss, or leakage."
     risk_tier: high
     controls:
+      - ISO27001-A.5.15
+      - ISO27001-A.8.3
+      - ISO27001-A.8.11
+      - ISO27001-A.8.12
+      - SOC2-C1.1
+      - NIST-AC-3
+      - NIST-AC-6
+
+  - id: OBL-GDPR-17
+    authority: "EU GDPR Art. 17"
+    summary: "Right to erasure and data retention enforcement across databases, caches, backups, and AI context stores."
+    risk_tier: high
+    controls:
+      - ISO27001-A.8.10
+      - SOC2-C1.2
+
+  - id: OBL-GDPR-25
+    authority: "EU GDPR Art. 25"
+    summary: "Data protection by design and by default across system architecture, pseudonymization/masking, and secure SDLC."
+    risk_tier: high
+    controls:
+      - ISO27001-A.8.11
       - ISO27001-A.8.25
+      - ISO27001-A.8.26
+      - ISO27001-A.8.27
       - ISO27001-A.8.28
       - SOC2-CC8.1
+      - NIST-SA-11
+      - NIST-SSDF-PW.7
+
+  - id: OBL-GDPR-30-33
+    authority: "EU GDPR Art. 30 & Art. 33"
+    summary: "Auditability of processing records, security event logging, and timely detection of personal data breaches."
+    risk_tier: low
+    controls:
+      - ISO27001-A.5.33
+      - ISO27001-A.8.15
+      - ISO27001-A.8.16
+      - SOC2-CC7.2
+      - SOC2-CC7.3
+      - NIST-AU-2
+      - NIST-AU-9
 
   - id: OBL-GDPR-32
     authority: "EU GDPR Art. 32"
-    summary: "Appropriate technical and organisational measures to ensure security of processing, authentication, and cryptography."
+    summary: "Appropriate technical and organisational measures ensuring security of processing, strong authentication, encryption, vulnerability management, and resilience."
     risk_tier: high
     controls:
+      - ISO27001-A.5.17
+      - ISO27001-A.5.23
+      - ISO27001-A.8.2
       - ISO27001-A.8.5
       - ISO27001-A.8.8
+      - ISO27001-A.8.9
+      - ISO27001-A.8.20
       - ISO27001-A.8.24
+      - ISO27001-A.8.29
       - SOC2-CC6.1
+      - SOC2-CC6.3
+      - SOC2-CC6.6
+      - SOC2-CC6.7
       - SOC2-CC7.1
+      - SOC2-A1.2
+      - NIST-IA-2
+      - NIST-SC-8
+      - NIST-SC-13
+      - NIST-CM-2
