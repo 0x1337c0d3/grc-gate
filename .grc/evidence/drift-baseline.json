@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "created_at": "2026-12-01T01:51:00Z",
+  "commit_sha": "working-tree",
+  "manifest_digests": {
+    "go.mod": "7cc5e644957e5c878b918b485e64493777970734d528c9fdf6320c997167982e",
+    "go.sum": "8453fc79a83bfbd4309f45c571cf7bd078910486709555914a28a6af081ba6f6"
+  },
+  "go_direct_modules": [
+    "github.com/bmatcuk/doublestar/v4@v4.10.7",
+    "gopkg.in/yaml.v3@v3.0.1"
+  ],
+  "governance_hashes": {
+    ".grc/controls/iso-27001.yaml": "974eb79d058189399f0a04e581a901bda879988a1db4436b362e50c9d9efc259",
+    ".grc/controls/iso-42001.yaml": "fd8a076e43286793915f1e60770b75b9990c3bd51230f4d6f77ce8b9b771ab08",
+    ".grc/controls/soc2.yaml": "42f230bcb6bf33b681a4ecbb99312106651e9653afa8cadca198e191af6509f8",
+    ".grc/obligations/eu-ai-act.yaml": "c3247a763152ea6dc56c943d7c712c45487003c1355d4f78df6accd0cf72640a",
+    ".grc/obligations/gdpr.yaml": "df82613ec7d66a150025058665106bc1d8df506099dea5b8d25155687927b133",
+    ".grc/policies/go-security.yaml": "13cedc0d9cf2f2a8a30efa47d7d878a4c2040f1e30690550c0bce88ad339734f"
+  }
+}

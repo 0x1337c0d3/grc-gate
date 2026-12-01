@@ -1,0 +1,49 @@
+name: GRC Gate
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  grc-verify:
+    name: Deterministic GRC Pre-Merge Gate (Go)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository (with base history for SHA-256 test-lock diffing)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: stable
+
+      - name: Install Scanner Binaries (gitleaks + semgrep)
+        run: |
+          python3 -m pip install --upgrade semgrep
+          GITLEAKS_VERSION="8.24.2"
+          curl -sSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" | sudo tar -xz -C /usr/local/bin gitleaks
+
+      - name: Build Static Binary & Run Go Tests
+        run: |
+          CGO_ENABLED=0 go build -o bin/grc-gate ./cmd/grc-gate
+          go test -race ./...
+
+      - name: Run grc-gate doctor & plan
+        run: |
+          ./bin/grc-gate doctor
+          ./bin/grc-gate plan
+
+      - name: Enforce Deterministic GRC Pre-Merge Gate (Push)
+        if: github.event_name != 'pull_request'
+        run: ./bin/grc-gate verify --all-scanners
+
+      - name: Enforce Deterministic GRC Pre-Merge Gate + PR Reviewer Guide (Pull Request)
+        if: github.event_name == 'pull_request'
+        run: ./bin/grc-gate verify --all-scanners --intent

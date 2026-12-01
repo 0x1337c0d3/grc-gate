@@ -1,0 +1,45 @@
+version: 1
+application:
+  id: grc-gate
+  name: "GRC Gate Go Workspace"
+  components:
+    - id: core-governance-engine
+      description: "Core schema, graph resolver, risk classifier, PR intent validator, and SHA-256 test immutability verifier"
+      paths:
+        - "internal/core/**"
+      controls:
+        - ISO27001-A.8.25
+        - ISO27001-A.8.28
+        - ISO42001-A.6.2.4
+        - ISO42001-A.9.3
+        - SOC2-CC8.1
+      enforcement:
+        risk_override: high
+        immutable_tests:
+          - "internal/core/invariants_test.go"
+        scanners:
+          - "gitleaks"
+          - "semgrep:.grc/policies/go-security.yaml"
+          - "custom:govet:go vet ./..."
+
+    - id: cli-mcp-and-scanners
+      description: "CLI entrypoint, stdio MCP server, SARIF scanner wrappers, and Phase 3-4 interface packages"
+      paths:
+        - "cmd/grc-gate/**"
+        - "internal/scanners/**"
+        - "internal/mcp/**"
+        - "internal/reviewer/**"
+        - "internal/attest/**"
+        - "internal/observer/**"
+        - "packs/**"
+      controls:
+        - ISO27001-A.8.8
+        - ISO27001-A.8.28
+        - SOC2-CC7.1
+        - SOC2-CC8.1
+      enforcement:
+        immutable_tests: []
+        scanners:
+          - "gitleaks"
+          - "semgrep:.grc/policies/go-security.yaml"
+          - "custom:govet:go vet ./..."

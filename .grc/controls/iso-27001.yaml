@@ -1,0 +1,32 @@
+version: 1
+framework: "ISO/IEC 27001:2022"
+controls:
+  - id: ISO27001-A.8.5
+    title: "Secure Authentication"
+    objective: "Secure authentication technologies and procedures shall be implemented based on access restrictions."
+    default_risk_tier: high
+    review_pass: iso27001-access-control
+
+  - id: ISO27001-A.8.8
+    title: "Management of Technical Vulnerabilities"
+    objective: "Information about technical vulnerabilities of information systems in use shall be obtained and evaluated in a timely fashion."
+    default_risk_tier: low
+    review_pass: iso27001-security-architecture
+
+  - id: ISO27001-A.8.24
+    title: "Use of Cryptography"
+    objective: "Rules for the effective use of cryptography, including cryptographic key management, shall be defined and implemented."
+    default_risk_tier: high
+    review_pass: iso27001-cryptography
+
+  - id: ISO27001-A.8.25
+    title: "Secure Development Life Cycle"
+    objective: "Rules for the secure development of software and systems shall be established and applied."
+    default_risk_tier: low
+    review_pass: iso27001-security-architecture
+
+  - id: ISO27001-A.8.28
+    title: "Secure Coding"
+    objective: "Secure coding principles shall be applied to software development, preventing secret leakage and injection flaws."
+    default_risk_tier: low
+    review_pass: iso27001-security-architecture

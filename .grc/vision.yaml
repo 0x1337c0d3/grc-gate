@@ -1,0 +1,12 @@
+version: 1
+product_intent: "Deterministic Continuous Compliance-as-Code compiler, MCP server, and pre-merge gatekeeper (grc-gate) for the AI-SDLC."
+default_risk_tier: low
+invariants:
+  - "Deterministic enforcement in internal/core must never depend on probabilistic LLM network calls."
+  - "All governance definitions under .grc/** and CI workflows under .github/** are permanently high-risk."
+  - "Immutable compliance tests locked in .grc/test-locks.json must never be weakened or deleted without explicit human sign-off."
+  - "No Go `unsafe` package imports are permitted across cmd/ or internal/; binary compiles statically with CGO_ENABLED=0."
+killswitch:
+  max_consecutive_agent_rejections: 3
+  halt_auto_merge_on_drift: true
+  state: active

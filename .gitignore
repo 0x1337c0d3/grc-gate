@@ -1,0 +1,7 @@
+/bin
+/grc-gate
+.DS_Store
+*.sarif.tmp
+*.test
+*.out
+*.key
