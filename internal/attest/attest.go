@@ -4,6 +4,7 @@
 package attest
 
 import (
+	"bytes"
 	"crypto/ed25519"
 	"crypto/rand"
 	"crypto/sha256"
@@ -202,20 +203,22 @@ func BuildBundle(payload AttestationPayload, format Format, privKey ed25519.Priv
 }
 
 // VerifyBundle verifies SHA-256 integrity and Ed25519 cryptographic authenticity of a JSON or OSCAL bundle.
+// It compacts the raw JSON payload directly rather than re-marshaling through Go structs so that
+// historical audit bundles remain verifiable even when future schema fields are added.
 func VerifyBundle(bundleBytes []byte, expectedPubKey ed25519.PublicKey, requireSigned bool) (*VerificationResult, error) {
 	var probe map[string]json.RawMessage
 	if err := json.Unmarshal(bundleBytes, &probe); err != nil {
 		return nil, fmt.Errorf("invalid attestation JSON: %w", err)
 	}
 
-	if _, isOSCAL := probe["assessment-results"]; isOSCAL {
+	if rawOSCAL, isOSCAL := probe["assessment-results"]; isOSCAL {
 		var doc oscalSignedDocument
 		if err := json.Unmarshal(bundleBytes, &doc); err != nil {
 			return nil, fmt.Errorf("invalid OSCAL attestation document: %w", err)
 		}
-		canonical, err := json.Marshal(doc.AssessmentResults)
-		if err != nil {
-			return nil, err
+		var compact bytes.Buffer
+		if err := json.Compact(&compact, rawOSCAL); err != nil {
+			return nil, fmt.Errorf("failed to compact OSCAL assessment-results: %w", err)
 		}
 		commitSHA := ""
 		for _, p := range doc.AssessmentResults.Metadata.Props {
@@ -223,18 +226,22 @@ func VerifyBundle(bundleBytes []byte, expectedPubKey ed25519.PublicKey, requireS
 				commitSHA = p.Value
 			}
 		}
-		return verifyEnvelope(FormatOSCAL, commitSHA, canonical, doc.GrcSignature, expectedPubKey, requireSigned), nil
+		return verifyEnvelope(FormatOSCAL, commitSHA, compact.Bytes(), doc.GrcSignature, expectedPubKey, requireSigned), nil
 	}
 
+	rawPayload, hasPayload := probe["payload"]
+	if !hasPayload {
+		return nil, fmt.Errorf("invalid JSON attestation bundle: missing 'payload' field")
+	}
 	var bundle SignedBundle
 	if err := json.Unmarshal(bundleBytes, &bundle); err != nil {
 		return nil, fmt.Errorf("invalid JSON attestation bundle: %w", err)
 	}
-	canonical, err := json.Marshal(bundle.Payload)
-	if err != nil {
-		return nil, err
+	var compact bytes.Buffer
+	if err := json.Compact(&compact, rawPayload); err != nil {
+		return nil, fmt.Errorf("failed to compact attestation payload: %w", err)
 	}
-	return verifyEnvelope(FormatJSON, bundle.Payload.CommitSHA, canonical, bundle.Signature, expectedPubKey, requireSigned), nil
+	return verifyEnvelope(FormatJSON, bundle.Payload.CommitSHA, compact.Bytes(), bundle.Signature, expectedPubKey, requireSigned), nil
 }
 
 func computeSignatureEnvelope(canonical []byte, privKey ed25519.PrivateKey) SignatureEnvelope {

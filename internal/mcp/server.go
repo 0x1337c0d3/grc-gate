@@ -6,12 +6,15 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 
 	"github.com/0x1337c0d3/grc-gate/internal/core"
 	"github.com/0x1337c0d3/grc-gate/internal/observer"
 )
+
+const maxMCPMessageBytes = 10 * 1024 * 1024 // 10 MiB safety cap for Content-Length framing
 
 const (
 	DefaultProtocolVersion = "2025-03-26"
@@ -55,8 +58,20 @@ func (s *Server) ServeStreams(r io.Reader, w io.Writer) error {
 		payload := trimmed
 		if strings.HasPrefix(trimmed, "Content-Length:") {
 			lenStr := strings.TrimSpace(strings.TrimPrefix(trimmed, "Content-Length:"))
-			n, _ := strconv.Atoi(lenStr)
-			_, _ = reader.ReadString('\n') // blank header separator
+			n, perr := strconv.Atoi(lenStr)
+			if perr != nil || n <= 0 || n > maxMCPMessageBytes {
+				return fmt.Errorf("invalid Content-Length header %q (must be 1..%d)", lenStr, maxMCPMessageBytes)
+			}
+			// Consume any additional header lines (e.g. Content-Type) until the blank separator line
+			for {
+				hdrLine, herr := reader.ReadString('\n')
+				if herr != nil {
+					return herr
+				}
+				if strings.TrimSpace(hdrLine) == "" {
+					break
+				}
+			}
 			buf := make([]byte, n)
 			if _, rerr := io.ReadFull(reader, buf); rerr != nil {
 				return rerr
@@ -319,6 +334,20 @@ func (s *Server) executeTool(name string, args map[string]any) (string, error) {
 	case "check_drift":
 		sbom, _ := args["sbom_file"].(string)
 		iac, _ := args["iac_drift_file"].(string)
+		if sbom != "" {
+			safeSBOM, err := confineToRepo(s.repoRoot, sbom)
+			if err != nil {
+				return "", fmt.Errorf("invalid sbom_file: %w", err)
+			}
+			sbom = safeSBOM
+		}
+		if iac != "" {
+			safeIaC, err := confineToRepo(s.repoRoot, iac)
+			if err != nil {
+				return "", fmt.Errorf("invalid iac_drift_file: %w", err)
+			}
+			iac = safeIaC
+		}
 		rep, err := observer.Evaluate(s.repoRoot, g, observer.ObserveOptions{
 			SBOMFile:     sbom,
 			IaCDriftFile: iac,
@@ -363,6 +392,27 @@ func extractStringArray(args map[string]any, key string) ([]string, bool) {
 		}
 	}
 	return out, true
+}
+
+func confineToRepo(repoRoot, rawPath string) (string, error) {
+	absRoot, err := filepath.Abs(repoRoot)
+	if err != nil {
+		return "", err
+	}
+	var candidate string
+	if filepath.IsAbs(rawPath) {
+		candidate = filepath.Clean(rawPath)
+	} else {
+		candidate = filepath.Clean(filepath.Join(absRoot, rawPath))
+	}
+	rel, err := filepath.Rel(absRoot, candidate)
+	if err != nil {
+		return "", err
+	}
+	if rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		return "", fmt.Errorf("path %q escapes repository root", rawPath)
+	}
+	return candidate, nil
 }
 
 func rpcError(id any, code int, message string) map[string]any {

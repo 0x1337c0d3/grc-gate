@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path"
 	"sort"
 	"strings"
 )
@@ -16,9 +17,14 @@ type DiffScope struct {
 
 func NormalizeRelPath(raw string) string {
 	s := strings.TrimSpace(raw)
+	if s == "" {
+		return ""
+	}
 	s = strings.ReplaceAll(s, "\\", "/")
-	for strings.HasPrefix(s, "./") {
-		s = strings.TrimPrefix(s, "./")
+	s = path.Clean(s)
+	s = strings.TrimLeft(s, "/")
+	if s == "." {
+		return ""
 	}
 	return s
 }
@@ -105,7 +111,12 @@ func ReadFileAtRef(repoRoot, gitRef, relPath string) ([]byte, bool, error) {
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr
 	if err := cmd.Run(); err != nil {
-		return nil, false, nil
+		errText := strings.TrimSpace(stderr.String())
+		lower := strings.ToLower(errText)
+		if strings.Contains(lower, "does not exist") || strings.Contains(lower, "exists on disk, but not in") {
+			return nil, false, nil
+		}
+		return nil, false, fmt.Errorf("git show %s failed: %s", spec, errText)
 	}
 	return stdout.Bytes(), true, nil
 }

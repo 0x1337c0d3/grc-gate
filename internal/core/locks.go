@@ -139,7 +139,24 @@ func ReadTestLocks(repoRoot string) (*TestLocksFile, bool, error) {
 
 func VerifyTestLocks(repoRoot string, g *Graph, baseRef string, overrideReason string) (*TestLockVerificationReport, error) {
 	declared := CollectDeclaredImmutableTests(g)
-	if len(declared) == 0 {
+
+	var baseLF *TestLocksFile
+	if baseRef != "" {
+		if baseBytes, ok, err := ReadFileAtRef(repoRoot, baseRef, TestLocksRelPath); err != nil {
+			return nil, err
+		} else if ok {
+			var parsed TestLocksFile
+			if err := json.Unmarshal(baseBytes, &parsed); err != nil {
+				return nil, fmt.Errorf("invalid %s at %s: %w", TestLocksRelPath, baseRef, err)
+			}
+			if parsed.Locks == nil {
+				parsed.Locks = make(map[string]TestLockEntry)
+			}
+			baseLF = &parsed
+		}
+	}
+
+	if len(declared) == 0 && (baseLF == nil || len(baseLF.Locks) == 0) {
 		return &TestLockVerificationReport{
 			VerifiedCount: 0,
 			Passed:        true,
@@ -159,6 +176,13 @@ func VerifyTestLocks(repoRoot string, g *Graph, baseRef string, overrideReason s
 				allCtls[c] = struct{}{}
 			}
 		}
+		if baseLF != nil {
+			for _, entry := range baseLF.Locks {
+				for _, c := range entry.Controls {
+					allCtls[c] = struct{}{}
+				}
+			}
+		}
 		violations = append(violations, LockViolation{
 			Path:     TestLocksRelPath,
 			Kind:     ViolationMissingLockfile,
@@ -169,50 +193,57 @@ func VerifyTestLocks(repoRoot string, g *Graph, baseRef string, overrideReason s
 	}
 
 	// Cross-check lockfile against base branch if available
-	if baseRef != "" {
-		if baseBytes, ok, err := ReadFileAtRef(repoRoot, baseRef, TestLocksRelPath); err != nil {
-			return nil, err
-		} else if ok {
-			var baseLF TestLocksFile
-			if err := json.Unmarshal(baseBytes, &baseLF); err != nil {
-				return nil, fmt.Errorf("invalid %s at %s: %w", TestLocksRelPath, baseRef, err)
-			}
-			basePaths := make([]string, 0, len(baseLF.Locks))
-			for p := range baseLF.Locks {
-				basePaths = append(basePaths, p)
-			}
-			sort.Strings(basePaths)
-			for _, lockedPath := range basePaths {
-				baseEntry := baseLF.Locks[lockedPath]
-				currEntry, present := diskLF.Locks[lockedPath]
-				if !present {
-					violations = append(violations, LockViolation{
-						Path:     lockedPath,
-						Kind:     ViolationTamperedLockfileAgainstBase,
-						Controls: baseEntry.Controls,
-						Message:  fmt.Sprintf("locked test '%s' was removed from %s relative to base branch", lockedPath, TestLocksRelPath),
-					})
-				} else if currEntry.SHA256 != baseEntry.SHA256 {
-					violations = append(violations, LockViolation{
-						Path:     lockedPath,
-						Kind:     ViolationTamperedLockfileAgainstBase,
-						Controls: baseEntry.Controls,
-						Message:  fmt.Sprintf("SHA-256 digest for '%s' in %s changed from %s to %s relative to base branch", lockedPath, TestLocksRelPath, shortHash(baseEntry.SHA256), shortHash(currEntry.SHA256)),
-					})
-				}
+	if baseLF != nil {
+		basePaths := make([]string, 0, len(baseLF.Locks))
+		for p := range baseLF.Locks {
+			basePaths = append(basePaths, p)
+		}
+		sort.Strings(basePaths)
+		for _, lockedPath := range basePaths {
+			baseEntry := baseLF.Locks[lockedPath]
+			currEntry, present := diskLF.Locks[lockedPath]
+			if !present {
+				violations = append(violations, LockViolation{
+					Path:     lockedPath,
+					Kind:     ViolationTamperedLockfileAgainstBase,
+					Controls: baseEntry.Controls,
+					Message:  fmt.Sprintf("locked test '%s' was removed from %s relative to base branch", lockedPath, TestLocksRelPath),
+				})
+			} else if currEntry.SHA256 != baseEntry.SHA256 {
+				violations = append(violations, LockViolation{
+					Path:     lockedPath,
+					Kind:     ViolationTamperedLockfileAgainstBase,
+					Controls: baseEntry.Controls,
+					Message:  fmt.Sprintf("SHA-256 digest for '%s' in %s changed from %s to %s relative to base branch", lockedPath, TestLocksRelPath, shortHash(baseEntry.SHA256), shortHash(currEntry.SHA256)),
+				})
 			}
 		}
 	}
 
-	paths := make([]string, 0, len(declared))
-	for p := range declared {
+	// Verify the union of currently declared immutable tests and base-locked tests
+	// so removing a test from applications/*.yaml cannot silently bypass lock checks.
+	allPathsSet := make(map[string][]string, len(declared))
+	for p, ctls := range declared {
+		allPathsSet[p] = ctls
+	}
+	if baseLF != nil {
+		for p, entry := range baseLF.Locks {
+			norm := NormalizeRelPath(p)
+			if _, ok := allPathsSet[norm]; !ok {
+				allPathsSet[norm] = entry.Controls
+			}
+		}
+	}
+
+	paths := make([]string, 0, len(allPathsSet))
+	for p := range allPathsSet {
 		paths = append(paths, p)
 	}
 	sort.Strings(paths)
 
 	verifiedCount := 0
 	for _, relPath := range paths {
-		controls := declared[relPath]
+		controls := allPathsSet[relPath]
 		fullPath := filepath.Join(repoRoot, relPath)
 
 		var baseBytes []byte

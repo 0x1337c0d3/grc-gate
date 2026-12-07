@@ -211,8 +211,15 @@ func cmdAttest(repoRoot string, args []string, stdout, stderr io.Writer) (int, e
 			b, _ := json.MarshalIndent(res, "", "  ")
 			fmt.Fprintln(stdout, string(b))
 		} else if res.Valid {
+			digest := res.PayloadSHA256
+			if len(digest) > 12 {
+				digest = digest[:12]
+			}
 			fmt.Fprintf(stdout, "Attestation Verification: VALID (format: %s, signed: %v, commit: %s, sha256: %s)\n",
-				res.Format, res.Signed, res.CommitSHA, res.PayloadSHA256[:12])
+				res.Format, res.Signed, res.CommitSHA, digest)
+			if res.Signed && len(expectedPub) == 0 {
+				fmt.Fprintln(stderr, "warning: verified against bundle's self-embedded public key; pass `--pub <file>` to pin a trusted verifier key")
+			}
 		} else {
 			fmt.Fprintf(stderr, "Attestation Verification: INVALID — %s\n", res.Reason)
 		}

@@ -65,6 +65,9 @@ func HardcodedSandboxReason(relPath string) string {
 	if norm == ".github" || strings.HasPrefix(norm, ".github/") || norm == ".gitlab-ci.yml" || strings.HasPrefix(norm, ".gitlab/") {
 		return fmt.Sprintf("'%s' modifies CI/CD pipeline configuration (permanently hardcoded high-risk)", norm)
 	}
+	if norm == ".agents" || strings.HasPrefix(norm, ".agents/") {
+		return fmt.Sprintf("'%s' modifies .agents/** AI agent governance rules/config (permanently hardcoded high-risk)", norm)
+	}
 	return ""
 }
 
@@ -84,10 +87,16 @@ func LoadGraph(repoRoot string) (*Graph, error) {
 	if err := yaml.Unmarshal(visionBytes, &vision); err != nil {
 		return nil, fmt.Errorf("parse error in %s: %w", visionPath, err)
 	}
-	vision.DefaultRiskTier = vision.DefaultRiskTier.Normalize()
-	if vision.Killswitch.State == "" {
-		vision.Killswitch.State = KillswitchActive
+	parsedDefaultRisk, err := ParseRiskTier(vision.DefaultRiskTier, false)
+	if err != nil {
+		return nil, fmt.Errorf("invalid default_risk_tier in %s: %w", visionPath, err)
 	}
+	vision.DefaultRiskTier = parsedDefaultRisk
+	parsedKS, err := ParseKillswitchState(vision.Killswitch.State)
+	if err != nil {
+		return nil, fmt.Errorf("invalid killswitch.state in %s: %w", visionPath, err)
+	}
+	vision.Killswitch.State = parsedKS
 
 	controls := make(map[string]ControlRecord)
 	ctlFiles, err := listYAMLFiles(filepath.Join(grcDir, "controls"))
@@ -104,7 +113,15 @@ func LoadGraph(repoRoot string) (*Graph, error) {
 			return nil, fmt.Errorf("parse error in %s: %w", fpath, err)
 		}
 		for _, ctl := range parsed.Controls {
-			ctl.DefaultRiskTier = ctl.DefaultRiskTier.Normalize()
+			if ctl.DefaultRiskTier == "" {
+				ctl.DefaultRiskTier = RiskLow
+			} else {
+				rt, err := ParseRiskTier(ctl.DefaultRiskTier, false)
+				if err != nil {
+					return nil, fmt.Errorf("control '%s' in %s: %w", ctl.ID, fpath, err)
+				}
+				ctl.DefaultRiskTier = rt
+			}
 			if _, exists := controls[ctl.ID]; exists {
 				return nil, fmt.Errorf("duplicate control ID '%s' in %s", ctl.ID, fpath)
 			}
@@ -131,7 +148,15 @@ func LoadGraph(repoRoot string) (*Graph, error) {
 			return nil, fmt.Errorf("parse error in %s: %w", fpath, err)
 		}
 		for _, obl := range parsed.Obligations {
-			obl.RiskTier = obl.RiskTier.Normalize()
+			if obl.RiskTier == "" {
+				obl.RiskTier = RiskLow
+			} else {
+				rt, err := ParseRiskTier(obl.RiskTier, false)
+				if err != nil {
+					return nil, fmt.Errorf("obligation '%s' in %s: %w", obl.ID, fpath, err)
+				}
+				obl.RiskTier = rt
+			}
 			if _, exists := obligations[obl.ID]; exists {
 				return nil, fmt.Errorf("duplicate obligation ID '%s' in %s", obl.ID, fpath)
 			}
@@ -183,6 +208,13 @@ func LoadGraph(repoRoot string) (*Graph, error) {
 				if _, ok := controls[cid]; !ok {
 					return nil, fmt.Errorf("component '%s:%s' references unknown control '%s' (in %s)", app.ID, comp.ID, cid, fpath)
 				}
+			}
+			if comp.Enforcement.RiskOverride != "" {
+				rt, err := ParseRiskTier(comp.Enforcement.RiskOverride, true)
+				if err != nil {
+					return nil, fmt.Errorf("component '%s:%s' in %s has invalid risk_override: %w", app.ID, comp.ID, fpath, err)
+				}
+				comp.Enforcement.RiskOverride = rt
 			}
 			normPatterns := make([]string, 0, len(comp.Paths))
 			for _, pat := range comp.Paths {

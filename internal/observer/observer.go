@@ -462,16 +462,57 @@ func setVisionKillswitchState(repoRoot string, newState core.KillswitchState) er
 	if err != nil {
 		return err
 	}
-	vision := core.DefaultVisionConfig()
-	if err := yaml.Unmarshal(raw, &vision); err != nil {
+
+	var doc yaml.Node
+	if err := yaml.Unmarshal(raw, &doc); err != nil {
 		return err
 	}
-	vision.Killswitch.State = newState
-	out, err := yaml.Marshal(&vision)
-	if err != nil {
+	if len(doc.Content) == 0 || doc.Content[0].Kind != yaml.MappingNode {
+		return fmt.Errorf("unexpected YAML structure in %s", visionPath)
+	}
+	root := doc.Content[0]
+
+	var ksNode *yaml.Node
+	for i := 0; i+1 < len(root.Content); i += 2 {
+		if root.Content[i].Value == "killswitch" && root.Content[i+1].Kind == yaml.MappingNode {
+			ksNode = root.Content[i+1]
+			break
+		}
+	}
+	if ksNode == nil {
+		ksNode = &yaml.Node{Kind: yaml.MappingNode}
+		root.Content = append(root.Content,
+			&yaml.Node{Kind: yaml.ScalarNode, Value: "killswitch"},
+			ksNode,
+		)
+	}
+
+	updated := false
+	for i := 0; i+1 < len(ksNode.Content); i += 2 {
+		if ksNode.Content[i].Value == "state" {
+			ksNode.Content[i+1].Value = string(newState)
+			updated = true
+			break
+		}
+	}
+	if !updated {
+		ksNode.Content = append(ksNode.Content,
+			&yaml.Node{Kind: yaml.ScalarNode, Value: "state"},
+			&yaml.Node{Kind: yaml.ScalarNode, Value: string(newState)},
+		)
+	}
+
+	var buf strings.Builder
+	enc := yaml.NewEncoder(&buf)
+	enc.SetIndent(2)
+	if err := enc.Encode(&doc); err != nil {
+		_ = enc.Close()
 		return err
 	}
-	return os.WriteFile(visionPath, out, 0o644)
+	if err := enc.Close(); err != nil {
+		return err
+	}
+	return os.WriteFile(visionPath, []byte(buf.String()), 0o644)
 }
 
 func collectManifestDigests(repoRoot string) map[string]string {

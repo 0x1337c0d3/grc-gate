@@ -96,3 +96,35 @@ func TestSignsAndVerifiesJSONAndOSCALBundlesAndDetectsTampering(t *testing.T) {
 		}
 	}
 }
+
+func TestVerifyBundlePreservesForwardCompatibilityWithUnknownFields(t *testing.T) {
+	privB64, pubB64, err := GenerateEd25519Keypair()
+	if err != nil {
+		t.Fatal(err)
+	}
+	priv, err := ParsePrivateKey(privB64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pub, err := ParsePublicKey(pubB64)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Simulate a bundle signed by a different version containing an extra future field in payload.
+	rawPayload := []byte(`{"schema_version":"1.0","attestation_id":"abc","generated_at":"2026-12-01T00:00:00Z","commit_sha":"deadbeef","overall_passed":true,"risk_tier":"low","routing":"agent_merge","product_intent":"test","approvals":[],"scanner_results":[],"future_field":"v2-metadata"}`)
+	sigEnv := computeSignatureEnvelope(rawPayload, priv)
+
+	// Re-format with indentation like a saved file
+	var doc bytes.Buffer
+	doc.WriteString("{\n  \"payload\": ")
+	doc.Write(rawPayload)
+	doc.WriteString(",\n  \"signature\": {\n")
+	doc.WriteString(`    "signed": true, "algorithm": "` + sigEnv.Algorithm + `", "payload_sha256": "` + sigEnv.PayloadSHA256 + `", "public_key": "` + sigEnv.PublicKey + `", "signature": "` + sigEnv.Signature + `"`)
+	doc.WriteString("\n  }\n}\n")
+
+	res, err := VerifyBundle(doc.Bytes(), pub, true)
+	if err != nil || !res.Valid || !res.Signed {
+		t.Fatalf("expected forward-compatible verification to succeed, got %+v (err=%v)", res, err)
+	}
+}

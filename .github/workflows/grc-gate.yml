@@ -22,13 +22,20 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: stable
+          go-version-file: go.mod
 
       - name: Install Scanner Binaries (gitleaks + semgrep)
         run: |
-          python3 -m pip install --upgrade semgrep
+          python3 -m pip install --no-cache-dir "semgrep==1.187.0"
           GITLEAKS_VERSION="8.24.2"
-          curl -sSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" | sudo tar -xz -C /usr/local/bin gitleaks
+          TARBALL="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          CHECKSUMS="gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+          BASE_URL="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
+          curl -fsSL -o "${TARBALL}" "${BASE_URL}/${TARBALL}"
+          curl -fsSL -o "${CHECKSUMS}" "${BASE_URL}/${CHECKSUMS}"
+          sha256sum --ignore-missing -c "${CHECKSUMS}"
+          sudo tar -xzf "${TARBALL}" -C /usr/local/bin gitleaks
+          rm -f "${TARBALL}" "${CHECKSUMS}"
 
       - name: Build Static Binary & Run Go Tests
         run: |

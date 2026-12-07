@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
 	"os/exec"
 	"strings"
@@ -17,6 +18,8 @@ import (
 
 	"github.com/0x1337c0d3/grc-gate/internal/core"
 )
+
+const maxHTTPResponseBytes = 10 * 1024 * 1024 // 10 MiB safety cap for LLM HTTP responses
 
 type PassFramework string
 
@@ -281,7 +284,8 @@ func truncateStr(s string, maxBytes int) string {
 	return s[:maxBytes] + "\n... [truncated]"
 }
 
-// CollectGitDiff produces a unified git diff for `grc-gate review`.
+// CollectGitDiff produces a unified git diff for `grc-gate review`, including untracked files
+// when inspecting the working tree (matching core.CollectChangedFiles).
 func CollectGitDiff(repoRoot string, scope core.DiffScope) (string, error) {
 	var args []string
 	if scope.Staged {
@@ -298,7 +302,35 @@ func CollectGitDiff(repoRoot string, scope core.DiffScope) (string, error) {
 	if err := cmd.Run(); err != nil {
 		return "", fmt.Errorf("git diff failed: %s", strings.TrimSpace(stderr.String()))
 	}
-	return stdout.String(), nil
+
+	var combined strings.Builder
+	combined.WriteString(stdout.String())
+
+	if !scope.Staged {
+		lsCmd := exec.Command("git", "-C", repoRoot, "ls-files", "--others", "--exclude-standard")
+		var lsOut bytes.Buffer
+		lsCmd.Stdout = &lsOut
+		if lsCmd.Run() == nil {
+			for _, line := range strings.Split(lsOut.String(), "\n") {
+				rel := core.NormalizeRelPath(line)
+				if rel == "" {
+					continue
+				}
+				uCmd := exec.Command("git", "-C", repoRoot, "diff", "--no-index", "--", "/dev/null", rel)
+				var uOut bytes.Buffer
+				uCmd.Stdout = &uOut
+				_ = uCmd.Run() // --no-index exits 1 when differences exist
+				if uOut.Len() > 0 {
+					if combined.Len() > 0 && !strings.HasSuffix(combined.String(), "\n") {
+						combined.WriteByte('\n')
+					}
+					combined.WriteString(uOut.String())
+				}
+			}
+		}
+	}
+
+	return combined.String(), nil
 }
 
 // ---------------------------------------------------------------------------
@@ -416,7 +448,7 @@ func (c *geminiClient) ProviderName() string { return "gemini" }
 func (c *geminiClient) ModelName() string    { return c.model }
 
 func (c *geminiClient) CompleteJSON(ctx context.Context, systemPrompt, userPrompt string) (string, error) {
-	url := fmt.Sprintf("%s/models/%s:generateContent", c.baseURL, c.model)
+	endpointURL := fmt.Sprintf("%s/models/%s:generateContent", c.baseURL, url.PathEscape(c.model))
 	body := map[string]any{
 		"systemInstruction": map[string]any{
 			"parts": []map[string]string{{"text": systemPrompt}},
@@ -432,7 +464,7 @@ func (c *geminiClient) CompleteJSON(ctx context.Context, systemPrompt, userPromp
 			"responseMimeType": "application/json",
 		},
 	}
-	respBytes, err := postJSON(ctx, c.http, url, map[string]string{
+	respBytes, err := postJSON(ctx, c.http, endpointURL, map[string]string{
 		"x-goog-api-key": c.apiKey,
 	}, body)
 	if err != nil {
@@ -603,7 +635,7 @@ func postJSON(ctx context.Context, client *http.Client, url string, headers map[
 	}
 	defer resp.Body.Close()
 
-	respBytes, err := io.ReadAll(resp.Body)
+	respBytes, err := io.ReadAll(io.LimitReader(resp.Body, maxHTTPResponseBytes))
 	if err != nil {
 		return nil, err
 	}

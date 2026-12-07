@@ -1,5 +1,7 @@
 package core
 
+import "fmt"
+
 type RiskTier string
 
 const (
@@ -19,6 +21,33 @@ func (r RiskTier) Normalize() RiskTier {
 		return RiskHigh
 	}
 	return RiskLow
+}
+
+func ParseRiskTier(raw RiskTier, allowEmpty bool) (RiskTier, error) {
+	if raw == "" {
+		if allowEmpty {
+			return "", nil
+		}
+		return "", fmt.Errorf("risk tier cannot be empty (expected 'low' or 'high')")
+	}
+	switch raw {
+	case RiskLow, RiskHigh:
+		return raw, nil
+	default:
+		return "", fmt.Errorf("invalid risk tier %q (expected 'low' or 'high')", raw)
+	}
+}
+
+func ParseKillswitchState(raw KillswitchState) (KillswitchState, error) {
+	if raw == "" {
+		return KillswitchActive, nil
+	}
+	switch raw {
+	case KillswitchActive, KillswitchTripped:
+		return raw, nil
+	default:
+		return "", fmt.Errorf("invalid killswitch state %q (expected 'active' or 'tripped')", raw)
+	}
 }
 
 type RoutingDecision string

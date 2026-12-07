@@ -2,6 +2,7 @@ package scanners
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -9,6 +10,11 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+)
+
+const (
+	DefaultScannerTimeout = 5 * time.Minute
+	probeBinaryTimeout    = 10 * time.Second
 )
 
 type ScannerKind string
@@ -141,11 +147,14 @@ func ProbeBinary(binary string) ScannerAvailability {
 		return ScannerAvailability{Binary: binary, Installed: false}
 	}
 	for _, flag := range []string{"--version", "-version", "version"} {
-		cmd := exec.Command(binary, flag)
+		ctx, cancel := context.WithTimeout(context.Background(), probeBinaryTimeout)
+		cmd := exec.CommandContext(ctx, binary, flag)
 		var stdout, stderr bytes.Buffer
 		cmd.Stdout = &stdout
 		cmd.Stderr = &stderr
-		if err := cmd.Run(); err == nil {
+		err := cmd.Run()
+		cancel()
+		if err == nil {
 			combined := stdout.String() + "\n" + stderr.String()
 			for _, l := range strings.Split(combined, "\n") {
 				if strings.TrimSpace(l) != "" {
@@ -213,7 +222,10 @@ func runGitleaks(repoRoot string, start time.Time) ScannerRunResult {
 	_ = tmp.Close()
 	defer os.Remove(tmpPath)
 
-	cmd := exec.Command("gitleaks", "dir", repoRoot,
+	ctx, cancel := context.WithTimeout(context.Background(), DefaultScannerTimeout)
+	defer cancel()
+
+	cmd := exec.CommandContext(ctx, "gitleaks", "dir", repoRoot,
 		"--report-format", "sarif",
 		"--report-path", tmpPath,
 		"--no-banner",
@@ -230,10 +242,7 @@ func runGitleaks(repoRoot string, start time.Time) ScannerRunResult {
 	runErr := cmd.Run()
 	findings, _ := parseSARIFFile(tmpPath, "gitleaks")
 	passed := runErr == nil && len(findings) == 0
-	errMsg := ""
-	if runErr != nil && len(findings) == 0 {
-		errMsg = strings.TrimSpace(stderr.String())
-	}
+	errMsg := formatRunErr(ctx, "gitleaks", runErr, len(findings), stderr.String())
 	return ScannerRunResult{
 		Label:      "gitleaks",
 		Binary:     "gitleaks",
@@ -278,16 +287,16 @@ func runSemgrep(repoRoot, config string, start time.Time) ScannerRunResult {
 	}
 	args = append(args, repoRoot)
 
-	cmd := exec.Command("semgrep", args...)
+	ctx, cancel := context.WithTimeout(context.Background(), DefaultScannerTimeout)
+	defer cancel()
+
+	cmd := exec.CommandContext(ctx, "semgrep", args...)
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
 	runErr := cmd.Run()
 	findings, _ := parseSARIFFile(tmpPath, label)
 	passed := runErr == nil && len(findings) == 0
-	errMsg := ""
-	if runErr != nil && len(findings) == 0 {
-		errMsg = strings.TrimSpace(stderr.String())
-	}
+	errMsg := formatRunErr(ctx, label, runErr, len(findings), stderr.String())
 	return ScannerRunResult{
 		Label:      label,
 		Binary:     "semgrep",
@@ -300,7 +309,10 @@ func runSemgrep(repoRoot, config string, start time.Time) ScannerRunResult {
 }
 
 func runGovulncheck(repoRoot string, start time.Time) ScannerRunResult {
-	cmd := exec.Command("govulncheck", "-format", "sarif", "./...")
+	ctx, cancel := context.WithTimeout(context.Background(), DefaultScannerTimeout)
+	defer cancel()
+
+	cmd := exec.CommandContext(ctx, "govulncheck", "-format", "sarif", "./...")
 	cmd.Dir = repoRoot
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout = &stdout
@@ -309,10 +321,7 @@ func runGovulncheck(repoRoot string, start time.Time) ScannerRunResult {
 
 	findings, _ := ParseSARIFBytes(stdout.Bytes(), "govulncheck")
 	passed := runErr == nil && len(findings) == 0
-	errMsg := ""
-	if runErr != nil && len(findings) == 0 {
-		errMsg = strings.TrimSpace(stderr.String())
-	}
+	errMsg := formatRunErr(ctx, "govulncheck", runErr, len(findings), stderr.String())
 	return ScannerRunResult{
 		Label:      "govulncheck",
 		Binary:     "govulncheck",
@@ -325,7 +334,10 @@ func runGovulncheck(repoRoot string, start time.Time) ScannerRunResult {
 }
 
 func runCargoAudit(repoRoot string, start time.Time) ScannerRunResult {
-	cmd := exec.Command("cargo-audit", "audit", "--json", "--file", filepath.Join(repoRoot, "Cargo.lock"))
+	ctx, cancel := context.WithTimeout(context.Background(), DefaultScannerTimeout)
+	defer cancel()
+
+	cmd := exec.CommandContext(ctx, "cargo-audit", "audit", "--json", "--file", filepath.Join(repoRoot, "Cargo.lock"))
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr
@@ -356,10 +368,7 @@ func runCargoAudit(repoRoot string, start time.Time) ScannerRunResult {
 		}
 	}
 	passed := runErr == nil && len(findings) == 0
-	errMsg := ""
-	if runErr != nil && len(findings) == 0 {
-		errMsg = strings.TrimSpace(stderr.String())
-	}
+	errMsg := formatRunErr(ctx, "cargo-audit", runErr, len(findings), stderr.String())
 	return ScannerRunResult{
 		Label:      "cargo-audit",
 		Binary:     "cargo-audit",
@@ -380,7 +389,10 @@ func runTrivy(repoRoot string, start time.Time) ScannerRunResult {
 	_ = tmp.Close()
 	defer os.Remove(tmpPath)
 
-	cmd := exec.Command("trivy", "fs",
+	ctx, cancel := context.WithTimeout(context.Background(), DefaultScannerTimeout)
+	defer cancel()
+
+	cmd := exec.CommandContext(ctx, "trivy", "fs",
 		"--format", "sarif",
 		"--output", tmpPath,
 		"--exit-code", "1",
@@ -392,10 +404,7 @@ func runTrivy(repoRoot string, start time.Time) ScannerRunResult {
 	runErr := cmd.Run()
 	findings, _ := parseSARIFFile(tmpPath, "trivy")
 	passed := runErr == nil && len(findings) == 0
-	errMsg := ""
-	if runErr != nil && len(findings) == 0 {
-		errMsg = strings.TrimSpace(stderr.String())
-	}
+	errMsg := formatRunErr(ctx, "trivy", runErr, len(findings), stderr.String())
 	return ScannerRunResult{
 		Label:      "trivy",
 		Binary:     "trivy",
@@ -409,7 +418,10 @@ func runTrivy(repoRoot string, start time.Time) ScannerRunResult {
 
 func runCustom(repoRoot, name, command string, start time.Time) ScannerRunResult {
 	label := "custom:" + name
-	cmd := exec.Command("sh", "-c", command)
+	ctx, cancel := context.WithTimeout(context.Background(), DefaultScannerTimeout)
+	defer cancel()
+
+	cmd := exec.CommandContext(ctx, "sh", "-c", command)
 	cmd.Dir = repoRoot
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout = &stdout
@@ -417,7 +429,10 @@ func runCustom(repoRoot, name, command string, start time.Time) ScannerRunResult
 	runErr := cmd.Run()
 
 	var findings []NormalizedFinding
-	if runErr != nil {
+	errMsg := ""
+	if ctx.Err() == context.DeadlineExceeded {
+		errMsg = fmt.Sprintf("custom scanner '%s' timed out after %s", label, DefaultScannerTimeout)
+	} else if runErr != nil {
 		msg := strings.TrimSpace(stderr.String())
 		if msg == "" {
 			msg = strings.TrimSpace(stdout.String())
@@ -440,9 +455,10 @@ func runCustom(repoRoot, name, command string, start time.Time) ScannerRunResult
 		Label:      label,
 		Binary:     "sh",
 		Installed:  true,
-		Passed:     runErr == nil,
+		Passed:     runErr == nil && ctx.Err() == nil,
 		DurationMs: time.Since(start).Milliseconds(),
 		Findings:   ensureSlice(findings),
+		Error:      errMsg,
 	}
 }
 
@@ -523,6 +539,16 @@ func ensureSlice(in []NormalizedFinding) []NormalizedFinding {
 		return []NormalizedFinding{}
 	}
 	return in
+}
+
+func formatRunErr(ctx context.Context, label string, runErr error, findingsCount int, stderrStr string) string {
+	if ctx.Err() == context.DeadlineExceeded {
+		return fmt.Sprintf("scanner '%s' timed out after %s", label, DefaultScannerTimeout)
+	}
+	if runErr != nil && findingsCount == 0 {
+		return strings.TrimSpace(stderrStr)
+	}
+	return ""
 }
 
 func ioErrResult(label, binary string, start time.Time, err error) ScannerRunResult {
