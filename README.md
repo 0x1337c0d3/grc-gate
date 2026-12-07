@@ -1,12 +1,12 @@
 # `grc-gate`
 
 [![GRC Gate CI](https://github.com/0x1337c0d3/grc-gate/actions/workflows/grc-gate.yml/badge.svg)](https://github.com/0x1337c0d3/grc-gate/actions/workflows/grc-gate.yml)
-![Static Binary](https://img.shields.io/badge/binary-7.1_MB_static_(CGO__ENABLED%3D0)-00ADD8?logo=go&logoColor=white)
-![Supply Chain](https://img.shields.io/badge/direct_deps-2_(zero_SDK_bloat)-2ea44f)
-![Embedded Packs](https://img.shields.io/badge/packs-74_controls_%7C_11_obligations-6f42c1)
-![Attestations](https://img.shields.io/badge/evidence-Ed25519_%2B_NIST_OSCAL_1.1.2-0969da)
-![MCP Ready](https://img.shields.io/badge/MCP-stdio_JSON--RPC_2.0-ff6f00)
-[![License: Apache 2.0](https://img.shields.io/badge/license-Apache_2.0-blue.svg)](LICENSE)
+![Static Binary](https://img.shields.io/static/v1?label=binary&message=7.1%20MB%20static%20%28CGO_ENABLED%3D0%29&color=00ADD8&logo=go&logoColor=white)
+![Supply Chain](https://img.shields.io/static/v1?label=direct%20deps&message=2%20%28zero%20SDK%20bloat%29&color=2ea44f)
+![Embedded Packs](https://img.shields.io/static/v1?label=packs&message=74%20controls%20%7C%2011%20obligations&color=6f42c1)
+![Attestations](https://img.shields.io/static/v1?label=evidence&message=Ed25519%20%2B%20NIST%20OSCAL%201.1.2&color=0969da)
+![MCP Ready](https://img.shields.io/static/v1?label=MCP&message=stdio%20JSON-RPC%202.0&color=ff6f00)
+[![License: Apache 2.0](https://img.shields.io/static/v1?label=license&message=Apache%202.0&color=blue)](LICENSE)
 
 ### Ship at AI Speed. Pass Every Audit. Zero Spreadsheets.
 
